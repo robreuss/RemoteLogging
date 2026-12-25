@@ -1,9 +1,9 @@
 import Foundation
 import ElementalController
 
-var eid_logger: Int8 = 0
-
 public class RemoteLogging {
+    
+    var eid_logger: Int8 = 0
     
     var elementalController = ElementalController()
     var serverDevice: ServerDevice?
@@ -11,7 +11,8 @@ public class RemoteLogging {
     var serviceName: String = ""
     var element: Element?
     var isConnected: Bool = false
-    public typealias LogLineHandler = ((ElementalController.LogLine) -> Void)
+    
+    public typealias LogLineHandler = ((LogLine) -> Void)
     public var incomingLogLineHandler: LogLineHandler?
 
     public init() {}
@@ -31,7 +32,7 @@ public class RemoteLogging {
                 
                 self.isConnected = true
 
-                let element = device.attachElement(Element(identifier: eid_logger, displayName: "Logger", proto: .tcp, dataType: .Data))
+                let element = device.attachElement(Element(identifier: self.eid_logger, displayName: "Logger", proto: .tcp, dataType: .Data))
 
                 element.handler = {  element, device in
                     
@@ -39,7 +40,7 @@ public class RemoteLogging {
                     
                     do {
                         if let logLine = element.dataValue {
-                            let decodedLogLine = try jsonDecoder.decode(ElementalController.LogLine.self, from: logLine)
+                            let decodedLogLine = try jsonDecoder.decode(LogLine.self, from: logLine)
                             if let handler = self.incomingLogLineHandler {
                                 
                                 handler(decodedLogLine)
@@ -80,7 +81,7 @@ public class RemoteLogging {
             
             self.serverDevice = serverDevice
             
-            self.element = serverDevice.attachElement(Element(identifier: eid_logger, displayName: "Logger", proto: .tcp, dataType: .Data))
+            self.element = serverDevice.attachElement(Element(identifier: self.eid_logger, displayName: "Logger", proto: .tcp, dataType: .Data))
 
             /*
             self.element.handler = { element, _ in
@@ -109,14 +110,12 @@ public class RemoteLogging {
             serverDevice.connect()
 
         }
-        
-        //self.statusBar.text = "Searching for service \(serviceName)..."
+
         elementalController.browser.browseFor(serviceName: serviceName)
-       
       
     }
     
-    public func sendLogLineToServer(logLine: ElementalController.LogLine) {
+    public func sendLogLineToServer(logLine: LogLine) {
 
         if !self.isConnected { return }
         
